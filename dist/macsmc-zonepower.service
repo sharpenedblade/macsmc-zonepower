@@ -1,5 +1,5 @@
 [Unit]
-Description=Apply SMC zone power limits to the CPU, iGPU and idle CPU
+Description=Apply SMC zone power limits to the CPU, both GPUs and idle CPU
 Documentation=https://github.com/sharpenedblade/macsmc-zonepower
 StartLimitIntervalSec=120
 StartLimitBurst=10

@@ -30,6 +30,16 @@ pub enum Error {
     IgpuMaxFreqOpen,
     #[error("could not write igpu max frequency")]
     IgpuMaxFreqWrite,
+    #[error("could not scan hwmon dirs")]
+    HwmonScan(#[source] io::Error),
+    #[error("unsupported dgpu found")]
+    DgpuUnsupported,
+    #[error("could not open dgpu sysfs")]
+    DgpuOpen(#[source] io::Error),
+    #[error("could not parse dgpu power limits")]
+    DgpuLimitParse,
+    #[error("could not write dgpu power cap")]
+    DgpuCapWrite(#[source] io::Error),
     #[error("no intel powerclamp device found")]
     NoIntelPowerclamp,
     #[error("could not read cooling devices")]

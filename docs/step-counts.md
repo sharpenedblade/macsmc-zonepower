@@ -136,8 +136,9 @@ ioctl does not let you write it.
   table holds a value of its own that looks right for that machine, and replacing it with a
   computed one is usually a downgrade.
 - Counts are clamped to 1 to 127 on the way out.
-- The iGPU count is `(RP0 - RPn) / 50 + 1`. No dGPU count is written yet, because the daemon
-  does not cap a discrete GPU, and a count for a GPU nothing limits is a lie the SMC believes.
+- The iGPU count is `(RP0 - RPn) / 50 + 1`. The dGPU count is the constant 16, and only for a
+  card the daemon actually caps: no supported AMD card, no count, because a count for a GPU
+  nothing limits is a lie the SMC believes, see [dGPU power limits](dgpu-power-limits.md).
 - The CPU counts are the 100 MHz P-states of the ladder split at the base frequency. They come
   from the first cpufreq policy: the policies of a machine share its frequency limits, so the
   first one counts for all of them. A driver other than intel_pstate or amd_pstate publishes no

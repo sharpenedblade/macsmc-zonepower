@@ -57,6 +57,19 @@ than letting a daemon spin. What it reads and writes once it runs:
 | `/dev/smc`                                                 | read, write |
 | `/run/dbus/system_bus_socket`                              | connect     |
 
+A machine with a discrete GPU adds the paths of the card itself, and none of them exist on any
+other machine:
+
+| Path                                                              | Access      |
+| ----------------------------------------------------------------- | ----------- |
+| `/sys/class/drm/card*/device/hwmon/hwmon*/name`                   | read        |
+| `/sys/class/drm/card*/device/device`                              | read        |
+| `/sys/class/drm/card*/device/power/runtime_status`                | read        |
+| `/sys/class/drm/card*/device/hwmon/hwmon*/power1_cap_default`     | read        |
+| `/sys/class/drm/card*/device/hwmon/hwmon*/power1_cap_min`         | read        |
+| `/sys/class/drm/card*/device/hwmon/hwmon*/power1_cap_max`         | read        |
+| `/sys/class/drm/card*/device/hwmon/hwmon*/power1_cap`             | write       |
+
 Those attributes are mode 0644 and owned by root, and the kernel lets the owner write them
 without any capability. So the daemon runs as root but with an empty
 `CapabilityBoundingSet=`: it can write exactly what a root process may write, and it can do
@@ -105,7 +118,7 @@ in `failed` instead of a daemon that spins.
 ## Stopping
 
 `SIGTERM` and `SIGINT` stop the daemon. Before it goes it writes a zero limit to every zone, so
-`systemctl stop`, `systemctl restart` or Ctrl+C leave the CPU, the iGPU and idle CPU time
+`systemctl stop`, `systemctl restart` or Ctrl+C leave the CPU, both GPUs and idle CPU time
 uncapped instead of throttled at whatever the last limits were.
 
 The signal only raises a flag and the daemon checks it between polls, so it stops within one

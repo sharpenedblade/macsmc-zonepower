@@ -121,7 +121,8 @@ for every zone:
 | memory      | not known                                | nothing yet                                  |
 
 The ladders have to be described back to the SMC, see [step counts](step-counts.md). How to
-turn the iGPU step into a clock is in [iGPU power limits](igpu-power-limits.md).
+turn the iGPU step into a clock is in [iGPU power limits](igpu-power-limits.md), and how to turn
+the dGPU step into a watt is in [dGPU power limits](dgpu-power-limits.md).
 
 Forced idle is the one limit that does not move a clock. It says what share of CPU time has to
 be idle: the step leaves the CPU `100 - step` percent of the time to run and holds the cores in
