@@ -26,7 +26,7 @@ Commit descriptions:
 - The description explains the why and what, not the how which is already shown by the code diff.
 
 You can build with `nix build .#packages.x86_64-linux.default`.
-Run tests with `nix flake test --all-systems --impure --print-build-logs`.
+Run tests with `nix flake check --all-systems --impure --print-build-logs`.
 You have to `git add` new files before using any nix commands.
 
 Always read documentation or source code to find information.
