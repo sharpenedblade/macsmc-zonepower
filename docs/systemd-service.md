@@ -48,6 +48,7 @@ than letting a daemon spin. What it reads and writes once it runs:
 | `/sys/class/thermal/cooling_device*/type`                  | read        |
 | `/sys/devices/system/cpu/cpufreq/policy*/cpuinfo_*`        | read        |
 | `/sys/devices/system/cpu/cpufreq/policy*/base_frequency`   | read        |
+| `/sys/class/dmi/id/product_name`                           | read        |
 | `/sys/class/drm/card*/gt_RP0_freq_mhz`                     | read        |
 | `/sys/class/drm/card*/gt_RPn_freq_mhz`                     | read        |
 | `/sys/devices/system/cpu/cpufreq/policy*/scaling_max_freq` | write       |

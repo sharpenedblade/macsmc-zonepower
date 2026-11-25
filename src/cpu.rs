@@ -7,6 +7,20 @@ const CPU_POLICY_GLOB: &str = "/sys/devices/system/cpu/cpufreq/policy*";
 /// 100 MHz in KHz
 const STEP_SIZE: u32 = 1000 * 100;
 
+/// Per-device recommended minimum frequency to throttle to in KHz
+fn device_cpu_floor() -> Option<u32> {
+    let product_name = std::fs::read_to_string("/sys/class/dmi/id/product_name").ok()?;
+    Some(
+        match product_name.trim().split(',').next()? {
+            "MacBookAir8" | "MacBookAir9" => 800,
+            "MacBookPro15" | "MacBookPro16" => 1000,
+            "iMacPro1" | "MacPro7" => 1200,
+            "iMac20" => 1300,
+            _ => return None,
+        } * 1000,
+    )
+}
+
 pub struct CpuPolicy {
     scaling_max_freq: File,
     /// minimum cpu frequency in KHz
@@ -15,9 +29,11 @@ pub struct CpuPolicy {
     max_freq: u32,
     /// base frequency in KHz
     base_freq: u32,
+    /// recommended cpu floor in KHz
+    floor_freq: Option<u32>,
 }
 impl CpuPolicy {
-    fn new(path: PathBuf) -> Result<Self, Error> {
+    fn new(path: PathBuf, floor_freq: Option<u32>) -> Result<Self, Error> {
         let max_freq = std::fs::read_to_string(path.join("cpuinfo_max_freq"))
             .map_err(Error::CpuFreqLimitRead)?
             .trim()
@@ -42,6 +58,7 @@ impl CpuPolicy {
             min_freq,
             max_freq,
             base_freq,
+            floor_freq,
         })
     }
     pub fn cap_power(&mut self, plimit: PowerCap) -> Result<(), Error> {
@@ -54,17 +71,19 @@ impl CpuPolicy {
     }
     /// Number of scaling steps at or below the base frequency
     pub fn base_step_count(&self) -> u32 {
-        (self.base_freq - self.min_freq) / STEP_SIZE + 1
+        let min_freq = self.floor_freq.unwrap_or(self.min_freq);
+        (self.base_freq - min_freq) / STEP_SIZE + 1
     }
     /// Number of scaling steps above the base frequency
     pub fn boost_step_count(&self) -> u32 {
         (self.max_freq - self.base_freq) / STEP_SIZE
     }
     pub fn open_all() -> Result<NonEmpty<CpuPolicy>, Error> {
+        let floor_freq = device_cpu_floor();
         let policies = glob(CPU_POLICY_GLOB)
             .unwrap()
             .filter_map(|p| p.ok())
-            .map(CpuPolicy::new)
+            .map(|path| CpuPolicy::new(path, floor_freq))
             .collect::<Result<Vec<_>, Error>>()?;
         NonEmpty::collect(policies).ok_or(Error::NoCpufreqPolicies)
     }

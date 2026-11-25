@@ -139,13 +139,14 @@ ioctl does not let you write it.
 - The iGPU count is `(RP0 - RPn) / 50 + 1`. The dGPU count is the constant 16, and only for a
   card the daemon actually caps: no supported AMD card, no count, because a count for a GPU
   nothing limits is a lie the SMC believes, see [dGPU power limits](dgpu-power-limits.md).
-- The CPU counts are the 100 MHz P-states of the ladder split at the base frequency. They come
-  from the first cpufreq policy: the policies of a machine share its frequency limits, so the
-  first one counts for all of them. A driver other than intel_pstate or amd_pstate publishes no
-  base frequency, and the ladder is then taken to have no turbo range. The `CPUFloor` of the
-  board plist is not applied: no derivation fits the dumps, and the machine's own value is the
-  better guess, see [the reference implementation](reference-implementation.md) for the one that
-  comes closest.
+- The CPU counts are the 100 MHz P-states of the ladder split at the base frequency, with the
+  `CPUFloor` of the board plist of the machine taken off the non turbo side, as the reference
+  does. They come from the first cpufreq policy: the policies of a machine share its frequency
+  limits, so the first one counts for all of them. A driver other than intel_pstate or
+  amd_pstate publishes no base frequency, and the ladder is then taken to have no turbo range.
+  Without a usable floor, the existing base and boost counts are used. No derivation fits every
+  dump, so the machine's own value is still the better guess, see [the reference
+  implementation](reference-implementation.md).
 - The counts are worked out once, before the first cap, and they go in again every ten seconds
   without being measured again.
 
