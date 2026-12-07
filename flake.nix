@@ -125,7 +125,7 @@
                 CapabilityBoundingSet = "";
                 AmbientCapabilities = "";
                 NoNewPrivileges = "yes";
-                SystemCallFilter = [ "@system-service" "~@aio @chown @ipc @keyring @memlock @network-io @resources @setuid @sync" ];
+                SystemCallFilter = [ "@system-service" "~@aio @chown @ipc @keyring @memlock @resources @setuid @sync" ];
                 SystemCallErrorNumber = "EPERM";
                 SystemCallArchitectures = "native";
                 LockPersonality = "yes";
@@ -137,7 +137,7 @@
                 PrivateNetwork = "yes";
                 DevicePolicy = "closed";
                 DeviceAllow = [ "/dev/smc rw" ];
-                RestrictAddressFamilies = "none";
+                RestrictAddressFamilies = "AF_UNIX";
                 ProtectSystem = "strict";
                 ProtectHome = "yes";
                 ProtectProc = "invisible";

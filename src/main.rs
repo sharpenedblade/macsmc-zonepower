@@ -5,6 +5,7 @@ use crate::{
     igpu::Igpu,
     plimits::SmcPowerCaps,
     smc::{Smc, SmcKey},
+    suspend::Suspend,
 };
 use nonempty::NonEmpty;
 use signal_hook::consts::{SIGINT, SIGTERM};
@@ -23,6 +24,7 @@ mod idle_cpu;
 mod igpu;
 mod plimits;
 mod smc;
+mod suspend;
 
 fn main() {
     let cancellation_token = Arc::new(AtomicBool::new(false));
@@ -36,6 +38,7 @@ fn main() {
     println!("Found igpu device");
     let mut smc = Smc::open().unwrap();
     println!("Found smc device");
+    let mut suspend = Suspend::open().unwrap();
     send_steps_to_smc(&mut smc, &cpu_policies, &igpu).unwrap();
     println!("Sent scaling step counts to smc");
     let mut plimits = SmcPowerCaps::read().unwrap();
@@ -43,8 +46,14 @@ fn main() {
     apply_plimts(&plimits, &mut cpu_policies, &mut igpu, &mut idle_cpu).unwrap();
     println!("Applied initial power limits");
     while !cancellation_token.load(Ordering::Relaxed) {
+        let resumed = suspend.resumed();
+        if resumed {
+            println!("Detected suspend/resume cycle");
+            send_steps_to_smc(&mut smc, &cpu_policies, &igpu).unwrap();
+            suspend.clear();
+        }
         let new_plimts = SmcPowerCaps::read().unwrap();
-        if new_plimts != plimits {
+        if new_plimts != plimits || resumed {
             plimits = new_plimts;
             apply_plimts(&plimits, &mut cpu_policies, &mut igpu, &mut idle_cpu).unwrap();
         }

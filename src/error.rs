@@ -46,4 +46,6 @@ pub enum Error {
     SmcRead(#[source] nix::Error),
     #[error("could not write key to smc")]
     SmcWrite(#[source] nix::Error),
+    #[error("could not talk to logind over dbus")]
+    Dbus(#[source] zbus::Error),
 }
